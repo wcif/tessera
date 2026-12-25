@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tessera
+Comment=Tiling web browser
+Exec=tessera %U
+Icon=tessera
+Categories=Network;WebBrowser;
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=tessera

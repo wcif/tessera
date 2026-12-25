@@ -1,0 +1,30 @@
+/* The About box. Hides what only makes sense for Firefox itself. */
+#policyDisabled,
+#updateIcon,
+#updateInfo > .text-blurb,
+#communityDesc,
+#contributeDesc,
+#contributeDescReferrals,
+#bottomBox .bottom-link:not([href="about:license"]) {
+  display: none !important;
+}
+#aboutDialogContainer {
+  background-color: #11111b;
+  color: #cdd6f4;
+  color-scheme: dark;
+}
+#rightBox {
+  background-size: auto 44px;
+  margin-inline: 30px;
+  padding-top: 76px;
+}
+#bottomBox {
+  padding: 15px 10px;
+  background-color: #1e1e2e;
+}
+#trademark {
+  color: #a6adc8;
+  font-size: x-small;
+  text-align: center;
+  margin-block: 10px;
+}

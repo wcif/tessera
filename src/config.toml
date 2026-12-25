@@ -1,0 +1,95 @@
+# Tessera configuration. Restart Tessera to apply changes.
+# Anything you delete from this file goes back to its default.
+
+[general]
+# Folder of the Firefox install to use. Empty means search the usual places.
+# On Windows use single quotes: 'C:\Program Files\Mozilla Firefox'
+engine = ""
+# Reopen last session's tiles on startup.
+restore_session = true
+# Unload tiles on workspaces you have not looked at for this many minutes.
+# They reload when you go back. This saves the most memory of anything here.
+# 0 = never.
+unload_after = 5
+# Where uBlock Origin is installed from. Empty = do not install it.
+ublock_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+
+[layout]
+# "dwindle" (Hyprland) or "master" (dwm)
+default = "dwindle"
+master_ratio = 0.55
+gap_in = 6
+gap_out = 8
+# No gaps or border when a workspace has a single tile.
+smart_gaps = true
+# Extra tiles open on the next workspace with room. 0 = no limit.
+max_tiles = 6
+# How far one resize keypress moves a divider, as a share of the split.
+resize_step = 0.05
+# Focus tiles by hovering. The address bar and extension buttons always act on
+# the focused tile, so crossing other tiles on the way there changes the target.
+focus_follows_mouse = false
+
+[style]
+bar = true
+dark = true
+border = 2
+rounding = 0
+font = "JetBrains Mono, Cascadia Mono, monospace"
+font_size = 12
+background = "#11111b"
+foreground = "#cdd6f4"
+muted = "#6c7086"
+accent = "#89b4fa"
+inactive_border = "#313244"
+
+# "mod+key" = "action". Modifiers: alt, ctrl, shift, super.
+# "none" unbinds. Alt is the default because Windows and Hyprland own Super.
+# Windows also keeps alt+space for itself, hence alt+t.
+[binds]
+"alt+return" = "new"
+"alt+q" = "close"
+"alt+u" = "reopen"
+"alt+d" = "url"
+"alt+h" = "focus-left"
+"alt+j" = "focus-down"
+"alt+k" = "focus-up"
+"alt+l" = "focus-right"
+"alt+shift+h" = "swap-left"
+"alt+shift+j" = "swap-down"
+"alt+shift+k" = "swap-up"
+"alt+shift+l" = "swap-right"
+"alt+ctrl+h" = "resize-left"
+"alt+ctrl+j" = "resize-down"
+"alt+ctrl+k" = "resize-up"
+"alt+ctrl+l" = "resize-right"
+"alt+n" = "next"
+"alt+p" = "previous"
+"alt+f" = "fullscreen"
+"alt+t" = "layout"
+"alt+space" = "layout"
+"alt+v" = "split"
+"alt+m" = "promote"
+"alt+b" = "bar"
+"alt+1" = "workspace-1"
+"alt+2" = "workspace-2"
+"alt+3" = "workspace-3"
+"alt+4" = "workspace-4"
+"alt+5" = "workspace-5"
+"alt+6" = "workspace-6"
+"alt+7" = "workspace-7"
+"alt+8" = "workspace-8"
+"alt+9" = "workspace-9"
+"alt+shift+1" = "send-1"
+"alt+shift+2" = "send-2"
+"alt+shift+3" = "send-3"
+"alt+shift+4" = "send-4"
+"alt+shift+5" = "send-5"
+"alt+shift+6" = "send-6"
+"alt+shift+7" = "send-7"
+"alt+shift+8" = "send-8"
+"alt+shift+9" = "send-9"
+
+# Any about:config preference, for example:
+# "media.autoplay.default" = 5
+[prefs]

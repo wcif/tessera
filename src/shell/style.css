@@ -1,0 +1,241 @@
+/* Loaded as a user sheet, which only wins over Firefox's own with !important. */
+
+/* The interface is one bar: workspaces, layout, address, extensions. */
+#TabsToolbar,
+#PersonalToolbar,
+#toolbar-menubar[inactive],
+#back-button,
+#forward-button,
+#stop-reload-button,
+#home-button,
+#firefox-view-button,
+#sidebar-button,
+#alltabs-button,
+#fxa-toolbar-menu-button,
+#nav-bar toolbarspring,
+#tracking-protection-icon-container,
+#star-button-box,
+#reader-mode-button,
+#picture-in-picture-button,
+#translations-button {
+  display: none !important;
+}
+
+:root {
+  --tabpanel-background-color: var(--tessera-background) !important;
+  --urlbarview-background-color-selected: var(--tessera-inactive-border) !important;
+  --urlbarview-text-color-selected: var(--tessera-foreground) !important;
+  --urlbarView-highlight-background: var(--tessera-inactive-border) !important;
+  --urlbarView-highlight-color: var(--tessera-foreground) !important;
+  --toolbarbutton-inner-padding: 4px !important;
+  --toolbarbutton-outer-padding: 0px !important;
+  --tessera-bar-height: 32px;
+  --urlbar-height: 24px !important;
+  --urlbar-container-padding-block: 0px !important;
+}
+
+#navigator-toolbox,
+#nav-bar,
+#browser,
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels {
+  background: var(--tessera-background) !important;
+  color: var(--tessera-foreground) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#nav-bar {
+  padding: 0 !important;
+  min-height: var(--tessera-bar-height) !important;
+  max-height: var(--tessera-bar-height) !important;
+  font: var(--tessera-font-size) var(--tessera-font) !important;
+}
+
+/* Window buttons, on systems where the bar doubles as the title bar. */
+:root[customtitlebar] #nav-bar {
+  -moz-window-dragging: drag;
+}
+:root[customtitlebar] #nav-bar > .titlebar-buttonbox-container {
+  display: flex !important;
+}
+#nav-bar .titlebar-button {
+  padding: 4px 14px !important;
+}
+#tessera-bar,
+#urlbar-container {
+  -moz-window-dragging: no-drag;
+}
+
+#nav-bar .toolbarbutton-1 {
+  --toolbarbutton-border-radius: 0px !important;
+  fill: var(--tessera-foreground) !important;
+}
+
+:root[tessera-nobar] #navigator-toolbox {
+  display: none !important;
+}
+
+/* Always leaves something to drag a narrow window by. */
+#tessera-bar {
+  margin-inline-end: 48px !important;
+}
+#tessera-bar > label {
+  margin: 0 !important;
+  padding: 0 8px !important;
+  line-height: var(--tessera-bar-height);
+}
+
+.tessera-space {
+  color: var(--tessera-muted);
+}
+.tessera-space:not([occupied], [current]) {
+  display: none;
+}
+.tessera-space[current] {
+  background: var(--tessera-accent);
+  color: var(--tessera-background);
+}
+.tessera-layout {
+  color: var(--tessera-accent);
+}
+
+/* Address: centered, so that there is room beside it to drag the window by. */
+#urlbar-container {
+  flex: 0 1 min(50vw, 640px) !important;
+  width: auto !important;
+  min-width: 140px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+}
+#urlbar {
+  --urlbar-background-overhang-open: 0px !important;
+  --urlbar-input-growth-open-inline: 0px !important;
+  --urlbar-input-growth-open-block: 0px !important;
+  --urlbarview-margin-inline: 0px !important;
+  --urlbarview-margin-block: 0px !important;
+}
+/* Firefox 153 ESR opens the address in a larger box of its own instead. */
+#urlbar[breakout] {
+  --urlbar-min-height: 24px !important;
+  --urlbar-container-height: 24px !important;
+  width: var(--urlbar-width) !important;
+  margin: 4px 0 0 !important;
+}
+#urlbar[breakout]:not([breakout-extend]) {
+  height: 24px !important;
+  margin: 0 !important;
+}
+#urlbar[breakout] > .urlbar-input-container {
+  height: 24px !important;
+  padding-block: 0 !important;
+}
+#urlbar[breakout] > .urlbarView {
+  width: 100% !important;
+  margin: 0 !important;
+}
+#urlbar,
+#urlbar-input {
+  font: inherit !important;
+  color: var(--tessera-foreground) !important;
+}
+#urlbar > .urlbar-background {
+  inset: 0 !important;
+  clip-path: none !important;
+  background: var(--tessera-background) !important;
+  border: 1px solid var(--tessera-inactive-border) !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+#urlbar:is([focused], [open]) > .urlbar-background {
+  border-color: var(--tessera-accent) !important;
+}
+
+.urlbar-input-container {
+  border-radius: 0 !important;
+  outline: none !important;
+}
+.urlbarView-background {
+  display: none !important;
+}
+.urlbarView-action {
+  border-radius: 0 !important;
+}
+.urlbarView {
+  box-sizing: border-box !important;
+  background: var(--tessera-background) !important;
+  color: var(--tessera-foreground) !important;
+  border: 1px solid var(--tessera-accent) !important;
+  border-top: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.urlbarView-row-inner,
+.urlbarView-row {
+  border-radius: 0 !important;
+}
+.urlbarView-row[selected] > .urlbarView-row-inner,
+.urlbarView-row-inner[selected] {
+  background: var(--tessera-inactive-border) !important;
+  color: var(--tessera-foreground) !important;
+}
+
+/* Tiles. Gecko stacks all panels and shows one; these are placed instead. */
+#tabbrowser-tabpanels {
+  display: block !important;
+  position: relative !important;
+}
+#tabbrowser-tabpanels > * {
+  position: absolute !important;
+  inset: 0 !important;
+}
+#tabbrowser-tabpanels > .tessera-tile {
+  -moz-subtree-hidden-only-visually: 0 !important;
+  visibility: inherit !important;
+  box-sizing: border-box !important;
+  inset: var(--tile-y) auto auto var(--tile-x) !important;
+  width: var(--tile-w) !important;
+  height: var(--tile-h) !important;
+  margin: 0 !important;
+  overflow: clip !important;
+  border: var(--tessera-border) solid var(--tessera-inactive-border) !important;
+  border-radius: var(--tessera-rounding) !important;
+}
+#tabbrowser-tabpanels > .tessera-focused {
+  border-color: var(--tessera-accent) !important;
+}
+#tabbrowser-tabpanels[tessera-alone] > .tessera-tile {
+  border: none !important;
+  border-radius: 0 !important;
+}
+/* The window manager already left room for gaps and borders. */
+#tabbrowser-tabpanels .browserContainer {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+#tabbrowser-tabpanels .browserStack,
+#tabbrowser-tabpanels browser {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  background-color: var(--tessera-background) !important;
+}
+#tabbrowser-tabpanels[tessera-dragging] browser {
+  pointer-events: none !important;
+}
+
+/* A page that goes fullscreen gets the whole window, not only its tile. */
+:root[inDOMFullscreen] #tabbrowser-tabpanels > .tessera-tile {
+  visibility: hidden !important;
+}
+:root[inDOMFullscreen] #tabbrowser-tabpanels > .tessera-focused {
+  visibility: inherit !important;
+  inset: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  border: none !important;
+  border-radius: 0 !important;
+}

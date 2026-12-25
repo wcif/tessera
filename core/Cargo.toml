@@ -1,0 +1,6 @@
+[package]
+name = "tessera-core"
+version = "0.1.0"
+edition = "2021"
+description = "Tessera's window manager: workspaces, layouts and focus. Built into a native library by ../build.rs"
+publish = false
