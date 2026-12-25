@@ -41,6 +41,7 @@ rustPlatform.buildRustPackage {
   meta = {
     description = "Tiling web browser that runs Firefox extensions";
     homepage = "https://github.com/wcif/tessera";
+    license = lib.licenses.mit;
     mainProgram = "tessera";
     platforms = lib.platforms.linux;
   };

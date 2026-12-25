@@ -225,5 +225,10 @@ The same tests run on Windows in GitHub Actions, or with
 folder, `TESSERA_BIN` at another build of Tessera, and `TESSERA_UBLOCK=default` turns
 on the ad-blocking test, which downloads uBlock Origin.
 
+## License
+
+Tessera is under the [MIT license](LICENSE). Firefox and uBlock Origin are separate
+programs with their own licenses.
+
 Tessera is not made or endorsed by Mozilla. Firefox is a trademark of the Mozilla
 Foundation.

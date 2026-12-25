@@ -6,6 +6,7 @@ name = "tessera"
 version = "0.1.0"
 edition = "2021"
 description = "A tiling web browser: Gecko pages, Firefox extensions, dwm/Hyprland-style window management"
+license = "MIT"
 publish = false
 
 # Deliberately no dependencies: the launcher replaces itself with the engine, so
