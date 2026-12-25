@@ -1,5 +1,5 @@
 # Builds tessera.exe and tests it with the real Firefox on a real Windows.
-# Pushing a tag such as v0.1.0 also publishes it as a release.
+# A tag such as v0.1.0 also gets a release with tessera.exe attached.
 name: Windows
 on:
   push:
@@ -63,7 +63,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: tessera-windows
-      - run: gh release create "$GITHUB_REF_NAME" tessera.exe --title "Tessera $GITHUB_REF_NAME" --generate-notes
+      # The release is already there if the tag was made on GitHub's release page.
+      - run: |
+          gh release view "$GITHUB_REF_NAME" ||
+            gh release create "$GITHUB_REF_NAME" --title "Tessera $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" tessera.exe --clobber
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
