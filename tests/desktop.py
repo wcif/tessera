@@ -17,7 +17,7 @@ if WINDOWS:
     user32.SetForegroundWindow.argtypes = [wintypes.HWND]
     user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.c_void_p]
     user32.SetProcessDPIAware()
-    CODES = {"ctrl": 0x11, "alt": 0x12, "shift": 0x10, "Return": 0x0D, "space": 0x20}
+    CODES = {"Escape": 0x1B, "ctrl": 0x11, "alt": 0x12, "shift": 0x10, "Return": 0x0D, "space": 0x20}
 
     def _window(pid):
         found = []

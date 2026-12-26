@@ -220,7 +220,7 @@ fn strip_comment(line: &str) -> &str {
     line
 }
 
-const ACTIONS: &str = "none new close reopen url next previous fullscreen layout split promote bar \
+const ACTIONS: &str = "none new close reopen url customize next previous fullscreen layout split promote bar \
     focus-left focus-down focus-up focus-right swap-left swap-down swap-up swap-right \
     resize-left resize-down resize-up resize-right";
 

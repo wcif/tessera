@@ -112,6 +112,10 @@ impl Wm {
         self.area = Rect { x: 0.0, y: 0.0, w, h };
     }
 
+    pub fn set_gaps(&mut self, gap_in: f32, gap_out: f32, smart_gaps: bool) {
+        self.config = Config { gap_in, gap_out, smart_gaps, ..self.config };
+    }
+
     pub fn current(&self) -> usize {
         self.current
     }

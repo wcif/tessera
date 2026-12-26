@@ -77,7 +77,9 @@ class Browser:
             self.data = self.home / ".local/share/tessera"
         folder.mkdir(parents=True, exist_ok=True)
         engine = os.environ.get("TESSERA_ENGINE", "")
-        (folder / "config.toml").write_text(f"[general]\nengine = '{engine}'\n{config}\n")
+        self.config = folder / "config.toml"
+        if config is not None:  # None keeps what the last run left.
+            self.config.write_text(f"[general]\nengine = '{engine}'\n{config}\n")
         skip = ("XDG_CONFIG_HOME", "XDG_DATA_HOME")
         self.env = {k: v for k, v in os.environ.items() if k not in skip}
         if desktop.WINDOWS:

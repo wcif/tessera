@@ -25,13 +25,18 @@ Your tabs share the screen like windows in Hyprland or dwm, and you drive it fro
   dependencies, and tiles you are not using are unloaded. See [Memory](#memory) for
   measurements, including where Tessera is not the lightest.
 - **One thin bar.** Workspaces, address, extensions, and nothing else.
-- **Yours to change.** Gaps, colours, keys and layouts are in one commented text file.
+- **Yours to change.** Press `Alt+C` for themes, colours, fonts, wallpapers and shapes,
+  and see each change as you make it. There is a kawaii theme, bunny included.
 - **Separate from Firefox.** It has its own profile, so your Firefox tabs and logins
   are left alone.
 
 | Master layout | Address bar |
 | --- | --- |
 | ![One large tile with three stacked beside it](docs/master.jpg) | ![Typing in the address bar](docs/address.jpg) |
+
+| Kawaii theme | Customize panel |
+| --- | --- |
+| ![Pink rounded tiles, hearts for workspaces and a bunny on the empty tile](docs/kawaii.jpg) | ![The panel with themes, wallpaper, colours and sliders](docs/customize.jpg) |
 
 ## Install
 
@@ -148,16 +153,30 @@ The modifier is Alt, because Windows and Hyprland keep Super for themselves.
 | `Alt+F` | Fill the workspace with the focused tile |
 | `Alt+M` / `Alt+V` | Promote to master / flip the split direction |
 | `Alt+B` | Hide or show the bar |
+| `Alt+C` | Customize how Tessera looks |
 
 All other Firefox shortcuts work as usual. On Windows, drag the empty parts of the
 bar to move the window.
 
 ## Configure
 
-`config.toml` is written on first launch, with every setting explained: gaps,
-colours, keys, layouts and any `about:config` preference. It is in
+Press `Alt+C` or click the brush in the bar. Changes show right away and are saved.
+
+- **Themes:** Midnight, Kawaii, Kawaii Night, Paper, Nord and Gruvbox. Pick one, then
+  change whatever you like about it.
+- **Colours, corners, borders and spacing**, with an optional fade on the border.
+- **Wallpaper:** any picture, or the kawaii pattern. It shows around tiles and on empty
+  ones.
+- **Font and workspace symbols:** any installed font, and any characters you like in
+  place of the numbers 1 to 9.
+
+*Undo changes* goes back to how things were when you opened the panel.
+
+The panel saves to `config.toml`, which also has the settings it does not show: keys,
+layouts and any `about:config` preference, each explained. The file is in
 `%APPDATA%\tessera` on Windows and `~/.config/tessera` on Linux. Put your own CSS
-in `style.css` next to it. Restart to apply changes. Mistakes are reported and
+in `style.css` next to it. Restart to apply changes made in these files. To share a
+look, send someone the `[style]` and `[layout]` parts of your `config.toml`. Mistakes are reported and
 skipped.
 
 Tiles on workspaces you have not looked at for five minutes are unloaded, and

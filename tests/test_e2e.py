@@ -373,6 +373,111 @@ class Session(Eventually):
                 b.kill()
 
 
+class Customizing(Eventually):
+    CONFIG = """ublock_url = "" # mine
+[style]
+accent = 'red' # not "blue"
+font = "A # B"
+# accent = "green"
+[layout]
+gap_in = 4
+[style]
+accent = "#00ff00"
+"""
+
+    def setUp(self):
+        self.site, _ = browser.serve_pages()
+        folder = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(folder.cleanup)
+        self.home = folder.name
+
+    def start(self, config):
+        b = Browser(self.home, config)
+        self.addCleanup(b.kill)
+        return b
+
+    def theme(self, b, name):
+        b.js("""[...document.querySelectorAll("#tessera-customize .tessera-theme")]
+                  .find(e => e.textContent == arguments[0]).click()""", name)
+
+    def change(self, b, key, value):
+        b.js("""const input = document.querySelector(`#tessera-customize [data-key=${arguments[0]}]`);
+                input[input.type == "checkbox" ? "checked" : "value"] = arguments[1];
+                input.dispatchEvent(new Event("input"));""", key, value)
+
+    def look(self, b):
+        return b.js("""
+            const root = getComputedStyle(document.documentElement);
+            const of = name => root.getPropertyValue("--tessera-" + name);
+            return [of("accent"), of("rounding"), of("font"),
+                    document.querySelector(".tessera-space[current]").getAttribute("value"),
+                    matchMedia("(prefers-color-scheme: dark)").matches]""")
+
+    def test_a_theme_applies_at_once_and_is_still_there_after_a_restart(self):
+        b = self.start(self.CONFIG)
+        b.open(f"{self.site}/a")
+        b.open(f"{self.site}/b")
+        gap = lambda: b.tiles()["b"][1] - sum(b.tiles()["a"][1::2])
+        b.key("alt+c")
+        b.wait("return document.getElementById('tessera-customize')")
+        self.theme(b, "Kawaii")
+        kawaii = ["#e54d93", "18px", "Quicksand, Nunito, Comic Sans MS, Comic Neue, sans-serif",
+                  "\u2665", False]
+        self.eventually(lambda: self.look(b), kawaii)
+        self.eventually(gap, 10)
+        self.change(b, "gap_in", 21)
+        self.eventually(gap, 21)
+        self.eventually(lambda: "gap_in = 21" in b.config.read_text("utf-8"), True)
+
+        text = b.config.read_text("utf-8")
+        for line in ('ublock_url = "" # mine', 'accent = "#e54d93" # not "blue"',
+                     '# accent = "green"', 'accent = "#e54d93"', "smart_gaps = false"):
+            self.assertIn(line, text.splitlines())
+        self.assertEqual(text.count("font ="), 1, text)
+        b.quit()
+
+        b = self.start(None)
+        self.assertEqual(self.look(b), kawaii)
+        self.assertNotIn("config.toml", (b.home / "log").read_text(errors="replace"))
+
+    def test_changes_can_be_undone_and_mistakes_stay_harmless(self):
+        b = self.start('ublock_url = ""')
+        before = self.look(b)
+        b.run("customize")
+        self.change(b, "accent", "#123456")
+        self.change(b, "dark", False)
+        self.change(b, "font", '"unfinished')
+        self.eventually(lambda: self.look(b)[0::4], ["#123456", False])
+        b.js("[...document.querySelectorAll('#tessera-customize footer button')][0].click()")
+        self.eventually(lambda: self.look(b), before)
+        b.key("Escape")
+        self.eventually(lambda: b.js("return !!document.getElementById('tessera-customize')"), False)
+
+    def test_saying_so_when_the_file_cannot_be_changed(self):
+        b = self.start('ublock_url = ""')
+        b.config.write_bytes(b'font = "\xff"')  # not text, so it is left alone
+        b.run("customize")
+        self.theme(b, "Nord")
+        self.eventually(lambda: "not saved" in b.js(
+            "return document.querySelector('#tessera-customize [role=status]').textContent"), True)
+        self.assertEqual(self.look(b)[0], "#88c0d0")
+        self.assertEqual(b.config.read_bytes(), b'font = "\xff"')
+
+    def test_only_empty_tiles_show_the_wallpaper(self):
+        b = self.start('ublock_url = ""\n[style]\nwallpaper = "kawaii"')
+        seen = lambda: b.js("""const b = gBrowser.selectedBrowser;
+            return [b.currentURI.spec, getComputedStyle(b).opacity]""")
+        b.run("new")
+        self.eventually(seen, ["about:blank", "0"])
+        b.js("""gBrowser.selectedBrowser.fixupAndLoadURIString(arguments[0],
+                  {triggeringPrincipal: document.nodePrincipal})""", f"{self.site}/a")
+        self.eventually(seen, [f"{self.site}/a", "1"])
+        # An empty address, but a page wrote into it.
+        b.js("Services.prefs.setBoolPref('dom.disable_open_during_load', false)")
+        b.content("open('').document.write('hello')")
+        self.eventually(seen, ["about:blank", "1"])
+
+
 @unittest.skipUnless(UBLOCK, "TESSERA_UBLOCK is not set")
 class Ublock(Case):
     config = "" if UBLOCK == "default" else f'ublock_url = "{UBLOCK}"'

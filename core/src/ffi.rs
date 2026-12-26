@@ -58,6 +58,7 @@ pub unsafe extern "C" fn wm_free(window: *mut Window) {
 
 exports! {
     fn wm_area(w, width: f32, height: f32) { w.wm.set_area(width, height) }
+    fn wm_gaps(w, gap_in: f32, gap_out: f32, smart: bool) { w.wm.set_gaps(gap_in, gap_out, smart) }
     fn wm_add(w, id: Id, space: u32) -> u32 {
         let space = (space as usize).checked_sub(1).map(|s| s.min(WORKSPACES - 1));
         w.wm.add(id, space) as u32 + 1

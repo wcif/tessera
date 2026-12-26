@@ -29,6 +29,22 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
         b.key("alt+t")
         time.sleep(2)
         desktop.screenshot(folder / "master.png")
+        theme = """[...document.querySelectorAll("#tessera-customize .tessera-theme")]
+                     .find(e => e.textContent == arguments[0]).click()"""
+        b.key("alt+c")
+        time.sleep(1)
+        b.js(theme, "Kawaii")
+        time.sleep(2)
+        desktop.screenshot(folder / "customize.png")
+        b.key("Escape")
+        b.run("close")
+        b.run("new")
+        time.sleep(2)
+        desktop.screenshot(folder / "kawaii.png")
+        b.run("close")
+        b.run("customize")
+        b.js(theme, "Midnight")
+        b.run("customize")
         b.js("window.restore(); window.resizeTo(screen.width * 0.7, screen.height * 0.75);"
              "window.moveTo(screen.width * 0.15, screen.height * 0.08)")
         time.sleep(2)

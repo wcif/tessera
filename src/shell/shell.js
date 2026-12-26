@@ -5,11 +5,7 @@
 // CONFIG, STYLE and LIBRARY are defined above by the launcher.
 
 defaultPref("browser.startup.page", CONFIG.general.restore_session ? 3 : 1);
-defaultPref("layout.css.prefers-color-scheme.content-override", CONFIG.style.dark ? 0 : 1);
-defaultPref("ui.systemUsesDarkTheme", CONFIG.style.dark ? 1 : 0);
-for (const scheme of ["", ".dark"]) {
-  defaultPref("browser.display.background_color" + scheme, CONFIG.style.background);
-}
+applyPrefs();
 
 const { ctypes } = ChromeUtils.importESModule("resource://gre/modules/ctypes.sys.mjs");
 
@@ -29,7 +25,7 @@ const core = (() => {
     t: ctypes.int32_t.ptr,
   };
   const signatures = {
-    new: "wffbubf", free: "vw", area: "vwff",
+    new: "wffbubf", free: "vw", area: "vwff", gaps: "vwffb",
     add: "uwuu", remove: "vwu", successor: "uwu", focus: "vwu", focused: "uw",
     view: "uwu", send: "vwu", space_of: "uwu", neighbour: "uwu", cycle: "uwi",
     swap: "vwu", resize: "vwuf", promote: "vw",
@@ -68,6 +64,7 @@ class Shell {
     this.hiddenSince = new WeakMap(); // tab -> when it was last on screen
     this.nextId = 1;
     this.waking = false;
+    this.customize = new Customize(window);
 
     this.buildBar();
     this.patchTabbrowser();
@@ -133,7 +130,9 @@ class Shell {
       BLANK_PAGES.includes(browser.currentURI.spec) &&
       !tab.hasAttribute("busy") &&
       !tab.hasAttribute("pending") &&
-      !browser.canGoBack
+      !browser.canGoBack &&
+      // A page can open an empty window and write into it.
+      !browser.browsingContext?.opener
     );
   }
 
@@ -188,6 +187,7 @@ class Shell {
       this.shown.set(tab, panel);
       panel.classList.add("tessera-tile");
       panel.classList.toggle("tessera-focused", tab == focused);
+      panel.classList.toggle("tessera-blank", !!this.isBlank(tab));
       panel.style.setProperty("--tile-x", x + "px");
       panel.style.setProperty("--tile-y", y + "px");
       panel.style.setProperty("--tile-w", w + "px");
@@ -213,6 +213,15 @@ class Shell {
     }
     this.save();
     this.drawBar();
+  }
+
+  // After the Customize panel changed something.
+  restyle() {
+    const { gap_in, gap_out, smart_gaps } = CONFIG.layout;
+    core.gaps(this.wm, gap_in, gap_out, smart_gaps);
+    this.nameSpaces();
+    this.apply();
+    this.customize.refresh();
   }
 
   // Unloaded tabs only load when Gecko selects them, so tiles that become
@@ -325,6 +334,8 @@ class Shell {
         this.apply();
       }
     });
+    on(tabContainer, "TabAttrModified", e =>
+      this.shown.get(e.target)?.classList.toggle("tessera-blank", !!this.isBlank(e.target)));
     on(tabContainer, "TabBrowserDiscarded", e => this.shown.delete(e.target));
     on(window, "SSWindowStateBusy", () => (this.restoring = true));
     on(window, "SSWindowStateReady", () => this.restore());
@@ -439,6 +450,7 @@ class Shell {
       case "close": return this.close(gBrowser.selectedTab);
       case "reopen": return this.document.getElementById("History:UndoCloseTab").doCommand();
       case "url": return this.focusUrl();
+      case "customize": return this.customize.toggle();
       case "next": return this.select(core.cycle(wm, 1));
       case "previous": return this.select(core.cycle(wm, -1));
       case "focus": return this.select(core.neighbour(wm, direction));
@@ -470,14 +482,27 @@ class Shell {
       bar.append(label);
       return label;
     };
-    this.spaceLabels = Array.from({ length: 9 }, (_, i) => {
-      const label = button("tessera-space", () => this.view(i + 1));
-      label.setAttribute("value", i + 1);
-      return label;
-    });
+    this.spaceLabels = Array.from({ length: 9 }, (_, i) =>
+      button("tessera-space", () => this.view(i + 1)));
+    this.nameSpaces();
     this.layoutLabel = button("tessera-layout", () => this.run("layout"));
+    const customize = document.createXULElement("toolbarbutton");
+    customize.id = "tessera-customize-button";
+    customize.className = "toolbarbutton-1";
+    customize.setAttribute("label", "Customize");
+    customize.setAttribute("tooltiptext", "Customize");
+    customize.addEventListener("command", () => this.run("customize"));
+    bar.append(customize);
     document.getElementById("nav-bar-customization-target").before(bar);
     document.documentElement.toggleAttribute("tessera-nobar", !CONFIG.style.bar);
+  }
+
+  nameSpaces() {
+    const symbols = CONFIG.style.workspaces.split(/\s+/).filter(Boolean);
+    this.spaceLabels.forEach((label, i) => {
+      label.setAttribute("value", symbols[i] ?? i + 1);
+      label.setAttribute("tooltiptext", `Workspace ${i + 1}`);
+    });
   }
 
   drawBar() {
@@ -496,29 +521,14 @@ class Shell {
   }
 }
 
-function styleSheet() {
-  const { style } = CONFIG;
-  const variables = Object.entries({
-    background: style.background,
-    foreground: style.foreground,
-    muted: style.muted,
-    accent: style.accent,
-    "inactive-border": style.inactive_border,
-    border: style.border + "px",
-    rounding: style.rounding + "px",
-    font: style.font,
-    "font-size": style.font_size + "px",
-  }).map(([name, value]) => `--tessera-${name}: ${value};`);
-  return "data:text/css," + encodeURIComponent(`:root { ${variables.join(" ")} }\n${STYLE}`);
-}
-
 Services.obs.addObserver(window => {
-  const sheet = [styleSheet(), Ci.nsIDOMWindowUtils.USER_SHEET];
+  const sheet = ["data:text/css," + encodeURIComponent(STYLE), Ci.nsIDOMWindowUtils.USER_SHEET];
   const isBrowser = () => window.location.href == "chrome://browser/content/browser.xhtml";
   // Styled before the first paint, so the stock interface never shows.
   window.addEventListener("DOMContentLoaded", () => {
     if (isBrowser()) {
       brandWindow(window);
+      applyStyle(window);
       window.windowUtils.loadSheetUsingURIString(...sheet);
     }
   }, { once: true });
